@@ -1,0 +1,82 @@
+# FM stations for Germany — Baden-Württemberg (BW), Hessen (HE) & Bayern (BY), plus nationwide stations.
+# Build the SD card folder (docs/radio-stations.md):
+#   tools/radio_stations.py build <LOGO_DIR> tools/radio-lists/de.txt \
+#       tools/radio-lists/de-am.txt /Volumes/CARD
+#
+# freq | RDS name (optional) | name | tile name (optional) | logo file (optional)
+# Because FM frequencies are reused across BW, Hessen and Bayern (e.g. 89.5 is bigFM in Stuttgart,
+# hr3 at Hoher Meißner and Bayern 2 at Wendelstein; 101.3 is antenne 1 in Stuttgart and ANTENNE BAYERN
+# in Munich), all entries below use "*" (matched by RDS PS on any frequency) so there are no cross-region
+# collisions while driving.
+#
+# If a local station uses dynamic/scrolling RDS PS, check wcp-logs/radio.log ("RDS on 98.4: ...") and
+# add a frequency-pinned line for your home area at the top of this file (frequency lines beat "*").
+
+# ---- Nationwide (Deutschlandradio & national private) ----
+* | Dlf      | Deutschlandfunk        | Dlf       | Deutschlandfunk.png
+* | Dlf Kult | Deutschlandfunk Kultur | Dlf Kult  | Deutschlandfunk-Kultur.png
+* | KLASSIK  | Klassik Radio          | Klassik   | Klassik-Radio.png
+* | ENERGY   | ENERGY                 | ENERGY    | ENERGY.png
+* | SUNSHINE | sunshine live          | sunshine  | sunshine-live.png
+* | ROCK ANT | ROCK ANTENNE           | ROCK ANT  | ROCK-ANTENNE.png
+* | BOB!     | RADIO BOB!             | RADIO BOB | RADIO-BOB.png
+
+# ---- Baden-Württemberg (SWR & private) ----
+* | SWR1 BW  | SWR1 Baden-Württemberg | SWR1 BW    | SWR1-BW.png
+* | SWR KULT | SWR Kultur             | SWR Kult   | SWR-Kultur.png
+* | SWR2     | SWR Kultur             | SWR Kult   | SWR-Kultur.png
+* | SWR3     | SWR3                   | SWR3       | SWR3.png
+* | SWR4 BW  | SWR4 Baden-Württemberg | SWR4 BW    | SWR4-BW.png
+* | SWR4 S   | SWR4 Stuttgart         | SWR4 S     | SWR4-BW.png
+* | SWR4 MA  | SWR4 Kurpfalz          | SWR4 MA    | SWR4-BW.png
+* | SWR4 KA  | SWR4 Badenradio        | SWR4 KA    | SWR4-BW.png
+* | SWR4 FR  | SWR4 Südbaden          | SWR4 FR    | SWR4-BW.png
+* | SWR4 UL  | SWR4 Schwaben          | SWR4 UL    | SWR4-BW.png
+* | SWR4 HN  | SWR4 Franken           | SWR4 HN    | SWR4-BW.png
+* | DASDING  | DASDING                | DASDING    | DASDING.png
+* | bigFM    | bigFM                  | bigFM      | bigFM.png
+* | ANTENNE1 | Hitradio antenne 1     | antenne 1  | antenne-1.png
+* | REGENBOG | Radio Regenbogen       | Regenbogen | Radio-Regenbogen.png
+* | REGENB2  | ROCK FM                | ROCK FM    | ROCK-FM.png
+* | ROCK FM  | ROCK FM                | ROCK FM    | ROCK-FM.png
+* | RADIO 7  | Radio 7                | Radio 7    | Radio-7.png
+* | DIE NEUE | DIE NEUE 107.7         | 107.7      | DIE-NEUE-1077.png
+* | 107.7    | DIE NEUE 107.7         | 107.7      | DIE-NEUE-1077.png
+* | BADEN FM | baden.fm               | baden.fm   | baden-fm.png
+* | DONAU3FM | DONAU 3 FM             | DONAU 3FM  | DONAU-3-FM.png
+* | RADIO TN | Radio Ton              | Radio Ton  | Radio-Ton.png
+* | NEUE WEL | die neue welle         | neue welle | die-neue-welle.png
+* | HITRADIO | HITRADIO OHR           | OHR        | HITRADIO-OHR.png
+* | SEEFUNK  | Radio Seefunk          | Seefunk    | Radio-Seefunk.png
+
+# ---- Hessen (hr & private) ----
+* | hr1      | hr1                    | hr1       | hr1.png
+* | hr2      | hr2-kultur             | hr2       | hr2.png
+* | hr3      | hr3                    | hr3       | hr3.png
+* | hr4      | hr4                    | hr4       | hr4.png
+* | YOU FM   | YOU FM                 | YOU FM    | YOU-FM.png
+* | hr-iNFO  | hr-iNFO                | hr-iNFO   | hr-iNFO.png
+* | FFH      | HIT RADIO FFH          | FFH       | HIT-RADIO-FFH.png
+* | planet   | planet radio           | planet    | planet-radio.png
+* | harmony  | harmony.fm             | harmony   | harmony-fm.png
+* | R.FRANKF | Radio Frankfurt        | Frankfurt | Radio-Frankfurt.png
+
+# ---- Bayern (BR & private) ----
+* | BAYERN 1 | BAYERN 1               | BAYERN 1  | BAYERN-1.png
+* | BAYERN 2 | Bayern 2               | Bayern 2  | Bayern-2.png
+* | BAYERN 3 | BAYERN 3               | BAYERN 3  | BAYERN-3.png
+* | BR-KLASS | BR-KLASSIK             | BR-KLASS  | BR-KLASSIK.png
+* | BR24     | BR24                   | BR24      | BR24.png
+* | ANTENNE  | ANTENNE BAYERN         | ANTENNE   | ANTENNE-BAYERN.png
+* | EGOFM    | egoFM                  | egoFM     | egoFM.png
+* | ARABELLA | Radio Arabella         | Arabella  | Radio-Arabella.png
+* | GONG 963 | Radio Gong 96.3        | Gong 96.3 | Radio-Gong-963.png
+* | CHARIVAR | 95.5 Charivari         | Charivari | Charivari-955.png
+* | RT1      | HITRADIO RT1           | RT1       | HITRADIO-RT1.png
+* | FANTASY  | Radio Fantasy          | Fantasy   | Radio-Fantasy.png
+* | RADIO N1 | HIT RADIO N1           | Radio N1  | HIT-RADIO-N1.png
+* | GONG97.1 | Radio Gong 97.1        | Gong 97.1 | Radio-Gong-971.png
+* | CHARI986 | Radio Charivari 98.6   | Chari 986 | Charivari-986.png
+* | RADIO F  | Radio F                | Radio F   | Radio-F.png
+* | GALAXY   | Radio Galaxy           | Galaxy    | Radio-Galaxy.png
+* | Ö3       | Hitradio Ö3            | Ö3        | Hitradio-OE3.png

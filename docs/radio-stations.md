@@ -51,7 +51,7 @@ tools/radio_stations.py build LOGO_DIR fm.txt am.txt /Volumes/CARD   # writes /V
 tools/radio_stations.py check /Volumes/CARD                          # checks it as the radio will read it
 ```
 
-`tools/radio-lists/` has ready-made UK lists: `uk.txt` (FM) and `uk-am.txt` (AM).
+`tools/radio-lists/` has ready-made lists for Germany (BW, Hessen, Bayern: `de.txt` and `de-am.txt`) and the UK (`uk.txt` and `uk-am.txt`).
 
 ## Switches
 

@@ -56,6 +56,17 @@ int main(void) {
     s = stations_lookup(&l, 909, "x");
     CHECK(s && !strcmp(s->name, "BBC 5 Live"), "AM by frequency");
 
+    stations_parse(
+        "* | SÜDWEST3 | SWR3 | SWR3 | SWR3.png\n"
+        "* | Ö3 | Hitradio Ö3 | Ö3 | OE3.png\n"
+        "* | ÜBERLANG9 | Too long with umlaut\n",
+        BAND_FM, &l);
+    CHECK(l.n == 2 && l.bad == 1, "German UTF-8 RDS names up to 8 chars accepted, 9 chars refused");
+    s = stations_lookup(&l, 9840, "südwest3");
+    CHECK(s && !strcmp(s->name, "SWR3"), "German umlaut RDS match ignores case (SÜDWEST3/südwest3)");
+    s = stations_lookup(&l, 9900, "ö3 ");
+    CHECK(s && !strcmp(s->name, "Hitradio Ö3"), "German umlaut RDS match ignores case (Ö3/ö3)");
+
     big[0] = 0;
     for (i = 0; i < 150; i++) snprintf(big + strlen(big), sizeof big - strlen(big), "%d.%d | | S%d\n", 88 + i / 10, i % 10, i);
     stations_parse(big, BAND_FM, &l);

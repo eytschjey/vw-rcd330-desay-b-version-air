@@ -270,6 +270,7 @@ fn main() {
     let test_socket = e.get("WCP_TEST_SOCKET").cloned();
     let iface = get("WCP_IFACE", "wlan1");
     let name = get("WCP_NAME", "RCD 330");
+    let lang = get("WCP_LANG", "de");
 
     // The radio's kernel (3.14) has /sys/class/bluetooth/hciN/address; newer kernels (the dongle VM) do not,
     // so WCP_BT_ADDR, when set, is used instead.
@@ -293,7 +294,7 @@ fn main() {
         log("access point settings are missing");
         std::process::exit(2);
     }
-    let cfg = Arc::new(Config { name: name.clone(), bt_mac, ap });
+    let cfg = Arc::new(Config { name: name.clone(), lang, bt_mac, ap });
 
     mkfifo(TO_IAP);
     mkfifo(FROM_IAP);

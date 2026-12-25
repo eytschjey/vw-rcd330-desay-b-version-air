@@ -1,0 +1,4 @@
+# AM (MW) stations for Germany (docs/radio-stations.md), frequencies in kHz.
+# Domestic German medium-wave (MW) broadcasting has been shut down; add any neighbouring European
+# MW stations you receive here if needed.
+# freq | RDS name (unused on AM) | name | tile name | logo file

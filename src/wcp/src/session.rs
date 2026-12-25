@@ -58,6 +58,7 @@ pub trait Platform {
 
 pub struct Config {
     pub name: String,
+    pub lang: String,
     pub bt_mac: [u8; 6],
     pub ap: Ap,
 }
@@ -209,7 +210,7 @@ impl<'a, T: Transport, P: Platform> Session<'a, T, P> {
                 return Ok(false);
             }
             proto::START_ID => {
-                let b = proto::identification(&self.cfg.name, self.cfg.bt_mac, &[]);
+                let b = proto::identification(&self.cfg.name, self.cfg.bt_mac, &self.cfg.lang, &[]);
                 self.send_msg(proto::ID_INFO, &b)?;
             }
             proto::ID_ACCEPTED => {
@@ -230,7 +231,7 @@ impl<'a, T: Transport, P: Platform> Session<'a, T, P> {
                 self.retried_id = true;
                 let ex = parse_rejected_param_ids(body);
                 self.note(&format!("identification rejected, removing {ex:?}"));
-                let b = proto::identification(&self.cfg.name, self.cfg.bt_mac, &ex);
+                let b = proto::identification(&self.cfg.name, self.cfg.bt_mac, &self.cfg.lang, &ex);
                 self.send_msg(proto::ID_INFO, &b)?;
             }
             proto::CP_AVAILABLE if self.tunnel => {}
@@ -424,6 +425,7 @@ mod tests {
         let (a, b) = UnixStream::pair().unwrap();
         let cfg = Config {
             name: "Car".into(),
+            lang: "de".into(),
             bt_mac: [1, 2, 3, 4, 5, 6],
             ap: Ap { ssid: "S".into(), psk: "password".into(), channel: 36, ips: vec!["192.168.43.1".into()] },
         };

@@ -44,7 +44,8 @@ fn ids(v: &[u16]) -> Vec<u8> {
 }
 
 /// IdentificationInformation, omitting any top-level parameter the phone rejected.
-pub fn identification(name: &str, bt_mac: [u8; 6], exclude: &[u16]) -> Vec<u8> {
+pub fn identification(name: &str, bt_mac: [u8; 6], lang: &str, exclude: &[u16]) -> Vec<u8> {
+    let lang = if lang.is_empty() { "de" } else { lang };
     let mut out = Tlv::new();
     let mut add = |pid: u16, f: &dyn Fn(&mut Tlv)| {
         if !exclude.contains(&pid) {
@@ -61,8 +62,13 @@ pub fn identification(name: &str, bt_mac: [u8; 6], exclude: &[u16]) -> Vec<u8> {
     add(7, &|t| t.bytes(7, &ids(RECEIVED)));
     add(8, &|t| t.u8v(8, 0)); // Bluetooth link: this accessory provides no power to the phone
     add(9, &|t| t.u16v(9, 0));
-    add(12, &|t| t.str(12, "en"));
-    add(13, &|t| t.str(13, "en"));
+    add(12, &|t| t.str(12, lang));
+    add(13, &|t| {
+        t.str(13, lang);
+        if lang != "en" {
+            t.str(13, "en");
+        }
+    });
     add(17, &|t| {
         let mut g = Tlv::new();
         g.u16v(0, 1);
@@ -145,9 +151,11 @@ mod tests {
 
     #[test]
     fn identification_declares_every_wireless_message() {
-        let b = identification("Car", [1, 2, 3, 4, 5, 6], &[]);
+        let b = identification("Car", [1, 2, 3, 4, 5, 6], "de", &[]);
         assert_eq!(find_param(&b, 6).unwrap(), &[0x43, 0x01, 0x57, 0x03]);
         assert_eq!(find_param(&b, 7).unwrap(), &[0x43, 0x00, 0x4E, 0x0D, 0x4E, 0x0E, 0x57, 0x02]);
+        assert_eq!(find_param(&b, 12).unwrap(), b"de\0");
+        assert_eq!(find_param(&b, 13).unwrap(), b"de\0");
         let bt = find_param(&b, 17).unwrap();
         assert_eq!(find_param(bt, 3).unwrap(), &[1, 2, 3, 4, 5, 6]);
         assert!(find_param(&b, 24).is_some());
@@ -155,7 +163,7 @@ mod tests {
 
     #[test]
     fn rejected_parameters_are_removed() {
-        let b = identification("Car", [0; 6], &[20]);
+        let b = identification("Car", [0; 6], "de", &[20]);
         assert!(find_param(&b, 20).is_none());
         assert!(find_param(&b, 24).is_some());
     }

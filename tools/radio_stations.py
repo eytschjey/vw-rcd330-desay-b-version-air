@@ -16,7 +16,7 @@ Nothing is ever written outside CARD_DIR/radio.
 import os, re, shutil, sys
 
 MAX_STATIONS, MAX_FILE, MAX_LINE, MAX_LOGO = 128, 16384, 160, 512 * 1024
-LIMITS = (None, 8, 47, 23, 63)
+LIMITS = (None, 16, 47, 23, 63)
 
 
 def freq_ok(text, band):
@@ -49,6 +49,8 @@ def parse(path, band):
             problems.append(where + ": %r is not an %s frequency" % (f[0], band.upper())); continue
         if not f[2]:
             problems.append(where + ": no name"); continue
+        if len(f[1]) > 8:
+            problems.append(where + ": field 2 (RDS) longer than 8 characters"); continue
         long_ = [i for i in range(1, 5) if len(f[i].encode()) > LIMITS[i]]
         if long_:
             problems.append(where + ": field %d too long" % (long_[0] + 1)); continue

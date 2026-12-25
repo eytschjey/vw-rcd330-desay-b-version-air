@@ -85,7 +85,8 @@ the radio (over SSH) overrides them from the next start.
 | Setting | Default | Meaning |
 |---|---|---|
 | `WCP_NAME` | `RCD330 AIR` | Bluetooth name the iPhone sees |
-| `WCP_COUNTRY`, `WCP_CHANNEL` | `GB`, `36` | Wi-Fi country and 5 GHz channel |
+| `WCP_COUNTRY`, `WCP_CHANNEL` | `DE`, `36` | Wi-Fi country and 5 GHz channel |
+| `WCP_LANG` | `de` | iAP2 accessory language reported to the iPhone (e.g. `de`, `en`) |
 | `WCP_FALLBACK_CHANNEL` | `6` | 2.4 GHz channel if no 5 GHz mode starts |
 | `WCP_USB_IDS`, `WCP_USB_CDROM_IDS` | RTL8821CU IDs | Dongles to use, and the virtual-CD ID to eject |
 | `WCP_DISCOVERABLE_SECS` | `300` | How long the car is visible for pairing |
@@ -94,4 +95,4 @@ the radio (over SSH) overrides them from the next start.
 | `WCP_SSH`, `WCP_LOG_WIFI` | `1`, `1` | SSH, and writing `wifi.txt` |
 | `WCP_VIDEO_PROBE` | empty | Video from the iPhone ([carplay-video.md](carplay-video.md)): empty for none, `play` to play it (**experimental: nothing checks that the car is parked**) |
 | `WCP_RADIO`, `WCP_APPCONNECT`, `WCP_HOTPLUG`, `WCP_INFO` | `1` | The radio, App-Connect, plug-in and System information features |
-| `WCP_UI_PHONES`, `WCP_UI_ADD_PHONE`, `WCP_UI_FORGET`, `WCP_UI_IDLE` | `Phones`, `+ Add phone`, `Forget this phone?`, `CarPlay` | App-Connect labels |
+| `WCP_UI_PHONES`, `WCP_UI_ADD_PHONE`, `WCP_UI_FORGET`, `WCP_UI_IDLE` | `Telefone`, `+ Telefon hinzufügen`, `Telefon entfernen?`, `CarPlay` | App-Connect labels |

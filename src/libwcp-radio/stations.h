@@ -20,7 +20,8 @@
 #define STATIONS_MAX 128
 #define STATIONS_MAX_FILE 16384
 #define STATIONS_MAX_LINE 160
-#define STATION_RDS 9
+#define STATION_RDS 17
+#define STATION_RDS_CHARS 8
 #define STATION_NAME 48
 #define STATION_TILE 24
 #define STATION_LOGO 64
@@ -66,6 +67,12 @@ static int stations_logo_ok(const char *f) {
     return n > 4 && (!strcmp(f + n - 4, ".png") || !strcmp(f + n - 4, ".PNG"));
 }
 
+static size_t stations_utf8_chars(const char *s) {
+    size_t n = 0;
+    for (; *s; s++) if (((unsigned char)*s & 0xc0) != 0x80) n++;
+    return n;
+}
+
 static int stations_line(const char *l, size_t len, int band, struct station *st) {
     const char *f[6], *end = l + len; int nf = 0; char freq[16];
     memset(st, 0, sizeof *st);
@@ -76,7 +83,8 @@ static int stations_line(const char *l, size_t len, int band, struct station *st
     if (stations_field(freq, sizeof freq, f[0], FIELD_END(0))) return -1;
     if (!strcmp(freq, "*")) st->freq = 0; /* any frequency: by RDS name */
     else if ((st->freq = stations_freq(freq, band)) < 0) return -1;
-    if (stations_field(st->rds, sizeof st->rds, f[1], FIELD_END(1))) return -1;
+    if (stations_field(st->rds, sizeof st->rds, f[1], FIELD_END(1)) ||
+        stations_utf8_chars(st->rds) > STATION_RDS_CHARS) return -1;
     if (!st->freq && !st->rds[0]) return -1;
     if (stations_field(st->name, sizeof st->name, f[2], FIELD_END(2)) || !st->name[0]) return -1;
     if (nf > 3 && stations_field(st->tile, sizeof st->tile, f[3], FIELD_END(3))) return -1;
@@ -105,10 +113,26 @@ static void stations_parse(const char *text, int band, struct station_list *out)
     }
 }
 
+/* Next codepoint folded to uppercase for ASCII and Latin-1 Supplement UTF-8 (e.g. ä/ö/ü -> Ä/Ö/Ü). */
+static unsigned stations_rds_next(const char **p) {
+    const unsigned char *s = (const unsigned char *)*p;
+    unsigned cp;
+    if (s[0] == 0xc3 && (s[1] & 0xc0) == 0x80) {
+        cp = 0xc0u + (unsigned)(s[1] & 0x3fu);
+        *p += 2;
+        if ((cp >= 0xe0u && cp <= 0xf6u) || (cp >= 0xf8u && cp <= 0xfeu)) cp -= 0x20u;
+        return cp;
+    }
+    (*p)++;
+    return (unsigned)toupper(s[0]);
+}
+
 static int stations_same_rds(const char *a, const char *b) {
     while (*a == ' ') a++;
     while (*b == ' ') b++;
-    for (; *a && *b; a++, b++) if (toupper((unsigned char)*a) != toupper((unsigned char)*b)) break;
+    while (*a && *b) {
+        if (stations_rds_next(&a) != stations_rds_next(&b)) return 0;
+    }
     while (*a == ' ') a++;
     while (*b == ' ') b++;
     return !*a && !*b;
