@@ -64,6 +64,9 @@ const IAP2_SERVICE_UUID: [u8; 16] =
     [0x00, 0x00, 0x00, 0x00, 0xde, 0xca, 0xfa, 0xde, 0xde, 0xca, 0xde, 0xaf, 0xde, 0xca, 0xca, 0xff];
 const CARPLAY_MARKER_UUID: [u8; 16] =
     [0xd3, 0x1f, 0xbf, 0x50, 0x5d, 0x57, 0x27, 0x97, 0xa2, 0x40, 0x41, 0xcd, 0x48, 0x43, 0x88, 0xec];
+/// Android Auto Wireless UUID (4de17a00-52cb-11e6-bdf4-0800200c9a66), little-endian for EIR/mgmt.
+const AA_WIRELESS_UUID: [u8; 16] =
+    [0x66, 0x9a, 0x0c, 0x20, 0x00, 0x08, 0xf4, 0xbd, 0xe6, 0x11, 0xcb, 0x52, 0x00, 0x7a, 0xe1, 0x4d];
 
 /// mgmt Add UUID parameters: the UUID as stored, then the service-class hint (none).
 fn add_uuid_params(uuid: &[u8; 16]) -> Vec<u8> {
@@ -201,11 +204,12 @@ pub fn run(controller_index: u16, shutdown: &AtomicBool) -> std::io::Result<()> 
         ("SET_IO_CAPABILITY", OP_SET_IO_CAPABILITY, &[IO_CAP_DISPLAY_YES_NO][..]),
         ("ADD_UUID iAP2", OP_ADD_UUID, &add_uuid_params(&IAP2_SERVICE_UUID)[..]),
         ("ADD_UUID CarPlay", OP_ADD_UUID, &add_uuid_params(&CARPLAY_MARKER_UUID)[..]),
+        ("ADD_UUID AndroidAuto", OP_ADD_UUID, &add_uuid_params(&AA_WIRELESS_UUID)[..]),
     ] {
         setup(&mut sock, controller_index, name, opcode, params);
     }
 
-    log("pairing agent running (numeric comparison, auto-confirm; iAP2 and CarPlay UUIDs registered)");
+    log("pairing agent running (numeric comparison, auto-confirm; iAP2, CarPlay and Android Auto UUIDs registered)");
     let mut buf = [0u8; 512];
     loop {
         if shutdown.load(Ordering::Relaxed) {

@@ -14,10 +14,12 @@ pub(crate) fn stamped(line: String) {
     let _ = writeln!(std::io::stdout().lock(), "[{up}] {line}");
 }
 
+mod aa_wpp;
 mod bt;
 mod control;
 mod phones;
 mod proto;
+mod sdp_server;
 mod session;
 mod ui;
 
@@ -28,9 +30,6 @@ mod bt_bringup;
 #[allow(dead_code)]
 #[path = "../../carplayd/rust/carplayd/crates/wireless/src/rfcomm.rs"]
 mod rfcomm;
-#[allow(dead_code)]
-#[path = "../../carplayd/rust/carplayd/crates/wireless/src/sdp_server.rs"]
-mod sdp_server;
 #[allow(dead_code)]
 mod ssp_agent; // our copy (src/wcp/src/ssp_agent.rs): numeric comparison and registered UUIDs
 
@@ -173,7 +172,7 @@ fn follow_airplay(events: std::sync::mpsc::Receiver<bool>, s: Arc<Shared>) {
     }
 }
 
-fn bluetooth(s: Arc<Shared>, hci: String, hci_index: u16, name: String, discoverable: u64) {
+fn bluetooth(s: Arc<Shared>, hci: String, hci_index: u16, name: String, discoverable: u64, aa_offer: aa_wpp::WifiOffer) {
     if let Err(e) = bt_bringup::bring_up(&hci, &name) {
         log(&format!("Bluetooth bring-up failed: {e}"));
         std::process::exit(4);
@@ -187,8 +186,28 @@ fn bluetooth(s: Arc<Shared>, hci: String, hci_index: u16, name: String, discover
         if let Err(e) = ssp_agent::run(hci_index, &NEVER) { log(&format!("pairing agent exited: {e}")); }
     });
     std::thread::spawn(|| {
-        if let Err(e) = sdp_server::run(RFCOMM_CHANNEL, &NEVER) { log(&format!("SDP server exited: {e}")); }
+        if let Err(e) = sdp_server::run(RFCOMM_CHANNEL, aa_wpp::AA_RFCOMM_CHANNEL, &NEVER) {
+            log(&format!("SDP server exited: {e}"));
+        }
     });
+    // Wireless Android Auto RFCOMM WPP listener (channel 2), sharing wlan1 AP credentials.
+    {
+        let airplay = s.airplay.clone();
+        std::thread::spawn(move || loop {
+            match rfcomm::accept_one(aa_wpp::AA_RFCOMM_CHANNEL, &NEVER) {
+                Ok(Some(f)) => {
+                    let offer = aa_offer.clone();
+                    let cp = airplay.clone();
+                    std::thread::spawn(move || aa_wpp::serve(f, &offer, &cp));
+                }
+                Ok(None) => return,
+                Err(e) => {
+                    log(&format!("AA RFCOMM accept failed: {e}"));
+                    std::thread::sleep(Duration::from_secs(1));
+                }
+            }
+        });
+    }
     log(&format!("discoverable as {name}"));
     // Pairing is automatic, so stop being discoverable once a phone is known and time has passed.
     let hub = s.hub.clone();
@@ -222,7 +241,8 @@ fn bluetooth(s: Arc<Shared>, hci: String, hci_index: u16, name: String, discover
             let mut failures = 0usize;
             loop {
                 let phones = hub.candidates();
-                if !busy.load(Ordering::Relaxed) && !airplay.load(Ordering::Relaxed) && !phones.is_empty() {
+                let aa_active = std::path::Path::new("/tmp/run/aa/active").exists();
+                if !busy.load(Ordering::Relaxed) && !airplay.load(Ordering::Relaxed) && !aa_active && !phones.is_empty() {
                     let mut opened = false;
                     for phone in phones {
                         if busy.load(Ordering::Relaxed) || airplay.load(Ordering::Relaxed) { opened = true; break; }
@@ -287,13 +307,26 @@ fn main() {
     };
     let _ = fs::write("/tmp/run/wcp/btaddr", mac_text.trim().to_uppercase());
 
+    let ip = get("WCP_IP", "192.168.43.1");
     let mut ips = link_local(&fs::read_to_string("/proc/net/if_inet6").unwrap_or_default(), &iface);
-    ips.push(get("WCP_IP", "192.168.43.1"));
+    ips.push(ip.clone());
     let ap = Ap { ssid: get("WCP_SSID", ""), psk: get("WCP_PSK", ""), channel: get("WCP_CHANNEL", "36").parse().unwrap_or(36), ips };
     if ap.ssid.is_empty() || ap.psk.len() < 8 {
         log("access point settings are missing");
         std::process::exit(2);
     }
+    let bssid = fs::read_to_string(format!("/sys/class/net/{iface}/address"))
+        .unwrap_or_else(|_| mac_text.clone())
+        .trim()
+        .to_lowercase();
+    let aa_offer = aa_wpp::WifiOffer {
+        ssid: ap.ssid.clone(),
+        psk: ap.psk.clone(),
+        bssid,
+        ip,
+        port: aa_wpp::AA_TCP_PORT,
+        channel: ap.channel,
+    };
     let cfg = Arc::new(Config { name: name.clone(), lang, bt_mac, ap });
 
     mkfifo(TO_IAP);
@@ -339,7 +372,7 @@ fn main() {
         }
         return;
     }
-    bluetooth(shared, hci, hci_index, name, discoverable);
+    bluetooth(shared, hci, hci_index, name, discoverable, aa_offer);
 }
 
 #[cfg(test)]

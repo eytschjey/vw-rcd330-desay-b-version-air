@@ -532,6 +532,21 @@ if [ ! -f "$D/theme" ] && [ -n "${WCP_THEME:-}" ] && [ ! -e "$D/wcp-off" ]; then
     fi
 fi
 
+# When combined with desay-rcd330-android-auto (libUIPublic.so + aa_lang.bin), seed German UI language and red
+# appearance theme on first boot so the radio starts in German + Red (still changeable in Settings).
+if [ -f /svp/share/aa_lang.bin ] && [ ! -e "$D/wcp-off" ]; then
+    AA_STATE=/storage/data/data/aa
+    mkdir -p "$AA_STATE" 2>/dev/null
+    if [ ! -f "$AA_STATE/lang" ]; then
+        printf 'AALANG1 %-23s\n' "${WCP_LANG:-de}" > "$AA_STATE/lang" && sync
+        step "i18n: seeded default language ${WCP_LANG:-de}"
+    fi
+    if [ ! -f "$AA_STATE/appearance" ]; then
+        printf 'AAAPPR1 %-23s\n' "T=red L=auto" > "$AA_STATE/appearance" && sync
+        step "i18n: seeded default appearance red"
+    fi
+fi
+
 # Stop unused China-market services (Baidu CarLife, MirrorLink) in RAM without modifying /svp/etc/init.sh on disk.
 # Kills the supervising procguard first so the service is not respawned; wcp-off restores stock behaviour on next boot.
 stop_stock_service() {
