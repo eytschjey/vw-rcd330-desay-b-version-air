@@ -96,3 +96,5 @@ the radio (over SSH) overrides them from the next start.
 | `WCP_VIDEO_PROBE` | empty | Video from the iPhone ([carplay-video.md](carplay-video.md)): empty for none, `play` to play it (**experimental: nothing checks that the car is parked**) |
 | `WCP_RADIO`, `WCP_APPCONNECT`, `WCP_HOTPLUG`, `WCP_INFO` | `1` | The radio, App-Connect, plug-in and System information features |
 | `WCP_UI_PHONES`, `WCP_UI_ADD_PHONE`, `WCP_UI_FORGET`, `WCP_UI_IDLE` | `Telefone`, `+ Telefon hinzufügen`, `Telefon entfernen?`, `CarPlay` | App-Connect labels |
+| `WCP_THEME` | `red` | Default UI accent colour (`auto`, `amber`, `red`, `blue`, `green`, or `RRGGBB`), seeded once unless overridden by a `wcp-theme` card |
+| `WCP_DISABLE_CARLIFE`, `WCP_DISABLE_MIRRORLINK` | `1`, `1` | Stop Baidu CarLife and MirrorLink services at boot (in RAM; `0` or `wcp-off` restores them) |
