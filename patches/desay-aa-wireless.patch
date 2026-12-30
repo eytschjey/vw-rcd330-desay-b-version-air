@@ -1,0 +1,89 @@
+diff --git a/livi/native/crates/livi-aa-headless/src/main.rs b/livi/native/crates/livi-aa-headless/src/main.rs
+index a7a2eb4..595eb6f 100644
+--- a/livi/native/crates/livi-aa-headless/src/main.rs
++++ b/livi/native/crates/livi-aa-headless/src/main.rs
+@@ -379,6 +379,16 @@ impl Helper {
+         self.push_json(event.to_line());
+     }
+ 
++    fn announce_wifi_session(&self, socket: &str, peer: &str) {
++        let event = AaHelperEvent::AaSession {
++            socket: socket.to_string(),
++            peer: peer.to_string(),
++            transport: AaTransport::Wifi,
++            serial: None,
++        };
++        self.push_json(event.to_line());
++    }
++
+     async fn accept_loop(self, listener: UnixListener) {
+         loop {
+             match listener.accept().await {
+@@ -761,6 +771,8 @@ async fn run(cfg: Config) {
+             match &ev {
+                 AaEvent::Spawned { id, usb_serial, .. } => events_gate.spawned(*id, usb_serial.clone()),
+                 AaEvent::Connected { .. } => {
++                    let _ = std::fs::create_dir_all("/tmp/run/aa");
++                    let _ = std::fs::write("/tmp/run/aa/active", "1\n");
+                     if let Some(l) = &link {
+                         l.state("connected");
+                     }
+@@ -825,8 +837,11 @@ async fn run(cfg: Config) {
+                     if !events_gate.ended(*id) {
+                         println!("[ctl] session {id} ended after a newer one started; not reported");
+                     } else if let Some(l) = &link {
++                        let _ = std::fs::remove_file("/tmp/run/aa/active");
+                         l.state("disconnected");
+                         l.session_ended();
++                    } else {
++                        let _ = std::fs::remove_file("/tmp/run/aa/active");
+                     }
+                 }
+                 _ => {}
+@@ -842,6 +857,24 @@ async fn run(cfg: Config) {
+     println!("[headless] starting USB watcher (sessions dir {})", cfg.sessions_dir.display());
+ 
+     let tcp = std::env::var("AA_TCP_CONNECT").ok().filter(|a| !a.is_empty());
++    let wifi_enabled = std::env::var("AA_WIFI").ok().is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
++    let wifi_port: u16 = std::env::var("AA_WIFI_PORT")
++        .ok()
++        .and_then(|v| v.parse().ok())
++        .unwrap_or(livi_aa::consts::TCP_PORT);
++    if wifi_enabled && tcp.is_none() {
++        let wifi_announce = helper.clone();
++        let wifi_sub = helper.clone();
++        let wifi_sessions = cfg.sessions_dir.clone();
++        println!("[headless] starting wireless AA TCP listener on port {wifi_port}");
++        tokio::spawn(async move {
++            wifi_sub.subscribed().await;
++            livi_aa::server::run(wifi_port, wifi_sessions, move |socket, ip| {
++                wifi_announce.announce_wifi_session(socket, &ip.to_string());
++            })
++            .await;
++        });
++    }
+     let watch_control = control.clone();
+     let sessions_dir = cfg.sessions_dir.clone();
+     let watcher = async move {
+@@ -865,6 +898,7 @@ async fn run(cfg: Config) {
+         () = terminated() => println!("[headless] SIGTERM: shutting down"),
+     }
+     control.arm(false);
++    let _ = std::fs::remove_file("/tmp/run/aa/active");
+     shut_down(&handle).await;
+ }
+ 
+diff --git a/sysupdate/svp/etc/aa.conf b/sysupdate/svp/etc/aa.conf
+index a16615f..1f79827 100644
+--- a/sysupdate/svp/etc/aa.conf
++++ b/sysupdate/svp/etc/aa.conf
+@@ -51,6 +51,9 @@ AA_LAST_MODE=1
+ 
+ # Receiver (aa-headless).
+ AA_BT_ADVERTISE=always
++# Wireless Android Auto TCP server (paired with 330 Air's 5 GHz AP and BT RFCOMM WPP bootstrapper).
++AA_WIFI=1
++AA_WIFI_PORT=5277
+ # Driving restrictions while the car moves (0: off).
+ AA_MOVING_RESTRICTIONS=27
+ # The phone stops sending video this long after AppConnect hides AA (0: never). On the return
